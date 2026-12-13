@@ -44,8 +44,6 @@ Recovery from the same retained scan saved and decoded these JPEGs, at 600 dpi w
 
 Location: `Albums/Family/`. Sequence reservations and output hashes were persisted in `data/albums.db`; at the end of the initial pilot the 23,996,161-byte source was retained for pending review. The owner later confirmed that batch through the app. No copy was added to a labeled development-photo fixture set. The photographs were processed locally and were not opened for cloud visual analysis. All three regions touched scan boundaries. The initial failure and recovery are recorded in `artifacts/hardware/photo-pilot.log` and `photo-recovery.log`.
 
-## Outstanding gates
-
 ## Confirm-only workflow revision
 
 The owner requested Ctrl+Z, grouped left/right/180° rotation with quick repeated clicks, right-click/F2 photo naming, JPEG export only at confirmation, removal of manual-add/split/layout tools, faster review, and hidden discarded scans. Those controls and storage rules replace the first build's provisional album-folder exports.
@@ -76,10 +74,15 @@ Rotation performance follow-up: the first implementation decoded the full source
 
 A local synthetic 5100 × 7015 source and 2400 × 3600 crop were used for identical four-edit comparisons against the previous compiled core. Before: cold 1489 ms, repeated-save mean 1156 ms. After: cold 722 ms, repeated-save mean 220 ms. These are export-path timings, not a claim about all real photos. Evidence: `artifacts/performance/rotation-before.json` and `rotation-after.json`. Temporary benchmark JPEGs were removed after verification. An isolated desktop test rotated the second photo, verified saved orientation and selection, and verified source-preview reuse at 1800 display pixels with original 2550 × 3507 coordinates. No user photo was opened for visual analysis or changed by the benchmark.
 
+## Portable release validation
+
+A self-contained Windows x64 portable build and ZIP were created. A render with synthetic content verified that the Scan button remains outside the scrolling setup area.
+
+## Outstanding validation
+
 1. The first physical batch produced three JPEGs, but local review must still confirm boundary preservation, focus, upright orientation, and color appearance. Reposition away from scan edges if margins were clipped.
 2. Representative album pages and 50–100 varied photos: label development/held-out examples with owner permission, tune thresholds and measure recall, crop loss, and review rate separately by mode.
 3. Wi-Fi: local AirScan discovery returned an empty list. No claim of Wi-Fi acquisition is made. Recheck once the printer's network setup is available; do not change working USB settings blindly.
 4. TWAIN, 1200 dpi, physical cancellation/disconnect, disk exhaustion, and forced process termination during capture/export need integration validation. Unit tests simulate export interruptions and disconnect errors; hardware behavior is not inferred from them.
 5. Orientation classifier: not selected, downloaded, or enabled. All crops ask for upright confirmation. Packaging and held-out accuracy must be assessed before auto-rotation can be enabled.
 6. Confirm outputs in an independent viewer and compare scanner color appearance with actual prints. The current sRGB policy is an explicit assumption for unprofiled scanner RGB.
-7. A self-contained Windows x64 portable publish and ZIP were created. The final app layout is rendered with synthetic content for visual verification; the Scan button remains outside the scrolling setup area. The portable application includes its .NET runtime and dependency notices.

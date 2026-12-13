@@ -2,20 +2,25 @@
 
 [Download the Windows app from GitHub Releases](https://github.com/arthurchiakh/album-scanner/releases)
 
-A local Windows photo scanner for the HP DeskJet 2700 series. USB color capture is verified at 300/600 dpi. Detection quality still needs a larger physical-photo pilot.
-
-The solution, build script, and launcher live at the repository root. Source is in `src/`, tests in `tests/`, and validation records in `docs/`.
+A Windows app for scanning and cropping photos locally. Most flatbed scanners should work if they expose color scanning through a compatible Windows scanner (WIA), TWAIN, or AirScan connection. USB color capture was tested at 300 and 600 dpi with the HP DeskJet 2700 series. Detection quality still needs a larger physical-photo pilot.
 
 ## Start
 
-Double-click **Start Album Scanner.cmd** in the project folder. The launcher selects the current portable build and reopens the journal in the project's `data` folder. The current build is `artifacts/AlbumScanner-win-x64-viewer/AlbumScanner.exe`, with its .NET runtime included.
+### Release download
 
-Launching the executable directly without `--data` uses `%LOCALAPPDATA%/AlbumScanner`. Keep using the project launcher to reopen the same albums and pending scans.
+1. Download `AlbumScanner-win-x64.zip` from GitHub Releases and extract the entire ZIP.
+2. Open the extracted `AlbumScanner-win-x64` folder and double-click **AlbumScanner.exe**. The ZIP includes the .NET runtime.
+
+The app keeps its journal and scan sources in `%LOCALAPPDATA%\AlbumScanner` by default. Choose where to save the exported JPEGs when you open an album.
+
+### Source checkout
+
+Build the app using the commands below, then double-click **Start Album Scanner.cmd** in the repository root. The launcher uses the checkout's `data` folder for the journal and scan sources. Use the same launch method to reopen the same albums and pending scans.
 
 ## Scan, review, confirm
 
 1. Enter an album name, choose its destination, and click **Open album**. Reopen existing albums with the picker.
-2. Select **HP DeskJet 2700 series (USB)** under the Windows scanner connection. Choose loose photos or album pages, and 300/600 dpi. The driver also reports 1200 dpi, which is optional and untested.
+2. Under **Scanner connection**, choose the connection your scanner supports, then select your scanner. Choose **Loose photos** or **Album page**, and select 300 or 600 dpi. Use the optional 1200 dpi setting if your scanner supports it.
 3. Place photos with 3–5 mm gaps, away from bed edges. For three 4R prints, place two portraits side by side and one landscape below them.
 4. Click **Scan photos** or press **F5**. The app captures the full driver-reported bed, separates regions, and prepares small local previews. **Nothing is written to the album folder yet.**
 5. Review the thumbnails and source outlines. Drag a crop corner to adjust it. The grouped rotation buttons turn left, right, or 180°. Quick repeated clicks are supported. Right-click a thumbnail or the selected preview and choose **Rename**, or press **F2**.
@@ -29,7 +34,7 @@ Select a completed batch under **Review a scan** and choose **Resume editing** t
 
 **Confirm edits** saves changed photos. **Save as copy** chooses a new filename, including when a saved JPEG has changed outside the app. **Discard edits** returns to the previous completed batch. Originals and existing JPEGs stay in place during draft editing. Removing a crop from a reopened draft leaves any JPEG that was already saved.
 
-The **Local originals** total shows retained storage. On a completed batch, **Remove local originals** frees that batch's retained scan or private JPEG copies when its album exports are intact. Later editing starts from the saved JPEGs.
+The **Local originals** total shows retained storage. On a completed batch, **Remove local originals** deletes the batch's retained scan or private JPEG copies when its album exports are intact. It also clears undo history for that batch. Later editing starts from the saved JPEGs.
 
 Use **Tab** in the thumbnail list to select the next photo and **Left** or **Right** to rotate during review. Maximize the edge editor to zoom in on crop corners. Hold **Space** and drag to pan, or press **Esc** to return to review. A pop-up and chime signal when a scanner capture is ready for review.
 
@@ -53,9 +58,9 @@ Rotation changes only local metadata and transforms cached previews. It does not
 
 The review source display is reduced while crop coordinates retain their original resolution. Thumbnail decoding is cached and bounded. Counts are queried directly from SQLite, and the selected photo remains selected after edits.
 
-Scan sources and the review journal live in `data`, separate from the permanent JPEG destination. Filename numbers persist across sessions and may have gaps after removal or undo. The batch journal reconciles interrupted transfers, confirmation exports, confirmed renames, and interrupted undo. A changed external file stops a destructive undo or overwrite. Keep the data folder until pending scans are resolved.
+Scan sources and the review journal live in the app's data folder, separate from the permanent JPEG destination. Filename numbers persist across sessions and may have gaps after removal or undo. The batch journal reconciles interrupted transfers, confirmation exports, confirmed renames, and interrupted undo. A changed external file stops a destructive undo or overwrite. Keep the data folder until pending scans are resolved.
 
-When upgrading an older pending batch, app-owned provisional JPEGs are moved out of the album destination into `data/previous-drafts` as a recovery copy. Confirmed output remains intact. Historical discarded entries are removed from the app; JPEGs exported by older versions are preserved for compatibility.
+When upgrading an older pending batch, app-owned provisional JPEGs are moved from the album destination to the `previous-drafts` subfolder of the app's data folder as a recovery copy. Confirmed output remains intact. Historical discarded entries are removed from the app. JPEGs exported by older versions are preserved for compatibility.
 
 ## Limits
 
@@ -67,14 +72,16 @@ When upgrading an older pending batch, app-owned provisional JPEGs are moved out
 
 ## Build and test
 
-Windows x64 and the pinned .NET 10 SDK are required. Dependencies are locked. The first restore/publish needs internet access; the portable output scans and processes offline.
+Building requires Windows x64, PowerShell 7 or later (`pwsh`), and the .NET 10 SDK specified in `global.json`. Versions are recorded in the dependency lock files. Restoring uncached packages requires internet access. The portable app scans and processes photos offline.
 
-Run these commands from the repository root:
+Run these commands in PowerShell 7 from the repository root.
 
 ```powershell
 ./build.ps1 -Test
-./build.ps1 -Package -PackageDirectory artifacts/AlbumScanner-win-x64-viewer
+./build.ps1 -Package
 ```
+
+The package is written to `artifacts/AlbumScanner-win-x64.zip`.
 
 On GitHub, open **Actions → Desktop release → Run workflow** on `main`. Enter an unused tag such as `v1.2.3` to publish the tested, self-contained Windows x64 ZIP to Releases. Leave the tag blank to build, test, and download the ZIP from the workflow run.
 

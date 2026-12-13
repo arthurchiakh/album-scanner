@@ -1,3 +1,4 @@
+#Requires -Version 7.0
 param([switch]$Test, [switch]$Package, [string]$PackageDirectory = 'artifacts/AlbumScanner-win-x64')
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
@@ -15,7 +16,7 @@ if ($Test) {
 if ($Package) {
     $packagePath = if ([System.IO.Path]::IsPathRooted($PackageDirectory)) { $PackageDirectory } else { Join-Path $PSScriptRoot $PackageDirectory }
     $destination = [System.IO.Path]::GetFullPath($packagePath)
-    dotnet publish src/AlbumScanner.Desktop --configuration Release --runtime win-x64 --self-contained true --output $destination --nologo -p:PublishSingleFile=false -p:PublishTrimmed=false
+    dotnet publish src/AlbumScanner.Desktop --configuration Release --runtime win-x64 --self-contained true --output $destination --nologo '-p:PublishSingleFile=false' '-p:PublishTrimmed=false'
     if ($LASTEXITCODE -ne 0) { throw 'Publish failed.' }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination $destination
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'LICENSE') -Destination $destination
@@ -23,12 +24,21 @@ if ($Package) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'docs') -Destination $destination -Recurse -Force
     $licenses = Join-Path $destination 'licenses'
     New-Item -ItemType Directory -Path $licenses -Force | Out-Null
-    $assets = Get-Content -LiteralPath 'src/AlbumScanner.Desktop/obj/project.assets.json' -Raw | ConvertFrom-Json -AsHashtable
-    foreach ($entry in $assets.libraries.GetEnumerator()) {
-        if ($entry.Value.type -ne 'package') { continue }
-        $packagePath = Join-Path $env:NUGET_PACKAGES $entry.Value.path
-        foreach ($item in Get-ChildItem -LiteralPath $packagePath -File | Where-Object { $_.Name -match '^(LICENSE|COPYING|NOTICE|THIRD.PARTY)' }) {
-            $label = $entry.Key.Replace('/','-') + '-' + $item.Name
+    $dependencies = Get-Content -LiteralPath (Join-Path $destination 'AlbumScanner.deps.json') -Raw | ConvertFrom-Json -AsHashtable
+    foreach ($entry in $dependencies.libraries.GetEnumerator()) {
+        $packageVersion = $entry.Key
+        if ($entry.Value.type -eq 'package') {
+            $cachePath = $entry.Value.path
+        } elseif ($entry.Value.type -eq 'runtimepack') {
+            # The publish manifest prefixes runtime pack IDs and omits their cache paths.
+            $packageVersion = $packageVersion -replace '^runtimepack\.', ''
+            $cachePath = $packageVersion.ToLowerInvariant()
+        } else {
+            continue
+        }
+        $packagePath = Join-Path $env:NUGET_PACKAGES $cachePath
+        foreach ($item in Get-ChildItem -LiteralPath $packagePath -File | Where-Object { $_.Name -match '^(LICEN[CS]E|COPYING|NOTICE|THIRD[-_. ]?PARTY)' }) {
+            $label = $packageVersion.Replace('/', '-') + '-' + $item.Name
             Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $licenses $label)
         }
     }

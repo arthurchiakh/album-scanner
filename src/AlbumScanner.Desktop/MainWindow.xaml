@@ -13,7 +13,7 @@
      <WrapPanel><Button Content="Choose folder…" Click="ChooseFolder"/><Button Content="Open album" Click="OpenAlbum"/></WrapPanel>
      <Separator Margin="0,12"/>
      <TextBlock Text="Scanner connection" Style="{StaticResource Caption}"/>
-     <ComboBox x:Name="DriverPicker" SelectedIndex="0" SelectionChanged="DriverChanged"><ComboBoxItem Content="Windows scanner · USB / WSD"/><ComboBoxItem Content="TWAIN · installed HP driver"/><ComboBoxItem Content="AirScan · local network"/></ComboBox>
+    <ComboBox x:Name="DriverPicker" SelectedIndex="0" SelectionChanged="DriverChanged"><ComboBoxItem Content="Windows scanner · USB / WSD"/><ComboBoxItem Content="TWAIN · installed scanner driver"/><ComboBoxItem Content="AirScan · local network"/></ComboBox>
      <ComboBox x:Name="DevicePicker" DisplayMemberPath="Name" SelectionChanged="DeviceChanged"/>
      <Button Content="Refresh scanners" Click="RefreshDevices" HorizontalAlignment="Left"/>
      <TextBlock x:Name="DeviceStatus" Text="Checking scanner…" Style="{StaticResource Caption}" Margin="0,4,0,10"/>

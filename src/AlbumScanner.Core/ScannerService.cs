@@ -35,7 +35,7 @@ public sealed class ScannerService : IScannerService
         try
         {
             var caps = await controller.GetCaps(device, token);
-            if (caps.FlatbedCaps == null) throw new InvalidOperationException("This device did not report a flatbed. Select the HP flatbed scanner.");
+            if (caps.FlatbedCaps == null) throw new InvalidOperationException("This device did not report a flatbed. Select a scanner with a flatbed.");
             if (caps.FlatbedCaps.DpiCaps?.Values is { } values && !values.Contains(dpi))
                 throw new InvalidOperationException($"The selected driver does not support {dpi} dpi.");
             var area = caps.FlatbedCaps.PageSizeCaps?.ScanArea ?? throw new InvalidOperationException("The driver did not report the full scan area. Try another connection.");
