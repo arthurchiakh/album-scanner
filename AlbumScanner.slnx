@@ -1,0 +1,4 @@
+<Solution>
+  <Folder Name="/src/"><Project Path="src/AlbumScanner.Core/AlbumScanner.Core.csproj"/><Project Path="src/AlbumScanner.Harness/AlbumScanner.Harness.csproj"/><Project Path="src/AlbumScanner.Desktop/AlbumScanner.Desktop.csproj"/></Folder>
+  <Folder Name="/tests/"><Project Path="tests/AlbumScanner.Tests/AlbumScanner.Tests.csproj"/></Folder>
+</Solution>

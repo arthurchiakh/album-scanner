@@ -1,0 +1,82 @@
+<Window x:Class="AlbumScanner.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:AlbumScanner.Desktop" Title="Album Scanner" Width="1380" Height="910" MinWidth="1120" MinHeight="760" WindowStartupLocation="CenterScreen" Background="#F4F3ED" Foreground="#243C34" FontFamily="Segoe UI" FontSize="14">
+ <Grid>
+ <Grid x:Name="ReviewLayout" Margin="24">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid Margin="0,0,0,20"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="ALBUM SCANNER" FontSize="12" FontWeight="SemiBold" Foreground="#607969"/><TextBlock Text="Make room for the memories." FontSize="29" FontWeight="SemiBold" Margin="0,5,0,0"/></StackPanel><Border Grid.Column="1" Background="#E3EBDE" CornerRadius="12" Padding="16,10" VerticalAlignment="Center"><TextBlock Text="●  Photos stay on this computer" FontSize="12"/></Border></Grid>
+  <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="285"/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Border Style="{StaticResource Card}"><Grid><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+    <StackPanel x:Name="SetupPanel">
+     <TextBlock Text="Your album" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14"/>
+     <TextBlock Text="Reopen an album" Style="{StaticResource Caption}"/><ComboBox x:Name="AlbumPicker" DisplayMemberPath="Name" SelectionChanged="AlbumChanged"/>
+     <TextBlock Text="Album name" Style="{StaticResource Caption}"/><TextBox x:Name="AlbumName" Text="Family"/>
+     <TextBlock Text="Save cropped JPEGs to" Style="{StaticResource Caption}"/><TextBox x:Name="OutputFolder" TextWrapping="Wrap"/>
+     <WrapPanel><Button Content="Choose folder…" Click="ChooseFolder"/><Button Content="Open album" Click="OpenAlbum"/></WrapPanel>
+     <Separator Margin="0,12"/>
+     <TextBlock Text="Scanner connection" Style="{StaticResource Caption}"/>
+     <ComboBox x:Name="DriverPicker" SelectedIndex="0" SelectionChanged="DriverChanged"><ComboBoxItem Content="Windows scanner · USB / WSD"/><ComboBoxItem Content="TWAIN · installed HP driver"/><ComboBoxItem Content="AirScan · local network"/></ComboBox>
+     <ComboBox x:Name="DevicePicker" DisplayMemberPath="Name" SelectionChanged="DeviceChanged"/>
+     <Button Content="Refresh scanners" Click="RefreshDevices" HorizontalAlignment="Left"/>
+     <TextBlock x:Name="DeviceStatus" Text="Checking scanner…" Style="{StaticResource Caption}" Margin="0,4,0,10"/>
+     <TextBlock Text="Scan mode" Style="{StaticResource Caption}"/><ComboBox x:Name="ModePicker" SelectedIndex="0" SelectionChanged="PreferencesChanged"><ComboBoxItem Content="Loose photos · expect 3"/><ComboBoxItem Content="Album page · any count"/></ComboBox>
+     <TextBlock Text="Capture quality" Style="{StaticResource Caption}"/><ComboBox x:Name="DpiPicker" SelectedIndex="1" SelectionChanged="PreferencesChanged"><ComboBoxItem Content="300 dpi · faster" Tag="300"/><ComboBoxItem Content="600 dpi · recommended" Tag="600"/><ComboBoxItem Content="1200 dpi · slower" Tag="1200"/></ComboBox>
+    </StackPanel></ScrollViewer><StackPanel Grid.Row="1">
+    <Button x:Name="ScanButton" Content="Scan photos    F5" Click="ScanClicked" FontSize="18" FontWeight="SemiBold" Background="#254F3D" Foreground="White" Padding="18,17" Margin="0,12,0,8"/>
+    <Button x:Name="CancelButton" Content="Cancel capture" Click="CancelClicked" Visibility="Collapsed"/>
+    <Button x:Name="ImportButton" Content="Import an existing scan…" Click="ImportClicked" Margin="0,0,0,8"/>
+    <Button x:Name="RecoveryButton" Content="Retry pending work" Click="RecoverClicked"/>
+    <Button Content="Open album folder" Click="OpenOutput"/>
+    <Button x:Name="UndoButton" Content="Undo    Ctrl+Z" Click="UndoClicked"/>
+    <TextBlock Text="Keep 3–5 mm gaps between prints. Photos stay temporary until you confirm the batch." FontSize="12" Foreground="#64736B" Margin="0,15,0,0"/>
+   </StackPanel></Grid></Border>
+   <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="155"/></Grid.RowDefinitions>
+    <Grid Margin="0,0,0,14"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <Border Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="JPEGs saved" Style="{StaticResource Caption}"/><TextBlock x:Name="SavedCount" Text="0" FontSize="25" FontWeight="SemiBold"/></StackPanel></Border>
+     <Border Grid.Column="1" Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="Batches needing review" Style="{StaticResource Caption}"/><TextBlock x:Name="ReviewCount" Text="0" FontSize="25" FontWeight="SemiBold"/></StackPanel></Border>
+     <Border Grid.Column="2" Style="{StaticResource Card}"><StackPanel><TextBlock Text="Local originals" Style="{StaticResource Caption}"/><TextBlock x:Name="StorageCount" Text="0 MB" FontSize="25" FontWeight="SemiBold"/></StackPanel></Border>
+    </Grid>
+    <Border Grid.Row="1" Style="{StaticResource Card}" Padding="15"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions><TextBlock Text="Review a scan" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,15,8"/><ComboBox Grid.Column="1" x:Name="BatchPicker" DisplayMemberPath="Label" SelectionChanged="BatchChanged"/></Grid>
+     <TextBlock Grid.Row="1" x:Name="ReviewReasons" Text="Open an album to start scanning." Foreground="#8B611F" FontSize="12" Margin="0,0,0,8" MaxHeight="74"/>
+     <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+      <Grid>
+      <Decorator x:Name="ReviewEdgeHost"><Border x:Name="EdgePane" Background="#EAEDE7" CornerRadius="8" ClipToBounds="True"><Grid><local:CropCanvas x:Name="SourceCanvas"/><StackPanel x:Name="PlacementGuide" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="22"><TextBlock Text="↑  Scan origin" FontSize="12" Foreground="#607969" Margin="0,0,0,8"/><Border BorderBrush="#A7B7A5" BorderThickness="2" CornerRadius="5" Width="216" Height="285" Padding="9"><Grid><Grid.RowDefinitions><RowDefinition Height="152"/><RowDefinition Height="8"/><RowDefinition Height="102"/></Grid.RowDefinitions><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="6"/><ColumnDefinition/></Grid.ColumnDefinitions><Border Background="#C9D9C0" CornerRadius="3"><TextBlock Text="Photo 1" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><Border Grid.Column="2" Background="#C9D9C0" CornerRadius="3"><TextBlock Text="Photo 2" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Grid><Border Grid.Row="2" Background="#C9D9C0" CornerRadius="3"><TextBlock Text="Photo 3 · turned across" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Grid></Border><TextBlock Text="Three 4R prints, with small gaps" HorizontalAlignment="Center" FontSize="12" Margin="0,10,0,0"/></StackPanel></Grid></Border></Decorator>
+       <Button x:Name="MaximizeEdgesButton" Content="⛶" FontSize="20" Width="36" Height="36" Padding="0"
+               HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8" Background="#254F3D" Foreground="White"
+               AutomationProperties.Name="Maximize edge editor" ToolTip="Maximize edge editor" Click="MaximizeEdgesClicked"
+               IsEnabled="False" Visibility="Collapsed"/>
+      </Grid>
+      <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions><TextBlock Text="Selected photo · double-click to enlarge" Style="{StaticResource Caption}"/><Border Grid.Row="1" Background="#F2F3EF" CornerRadius="8" Padding="8"><Image x:Name="PhotoPreview" Stretch="Uniform" MouseLeftButtonDown="PreviewDoubleClicked" ContextMenuOpening="PhotoMenuOpening" ToolTip="Double-click to enlarge. Right-click for photo actions."><Image.ContextMenu><ContextMenu/></Image.ContextMenu></Image></Border><TextBlock Grid.Row="2" x:Name="PhotoDetails" FontSize="12" Margin="0,8,0,0"/></Grid>
+     </Grid>
+     <StackPanel Grid.Row="3" x:Name="ReviewTools" Margin="0,12,0,0"><WrapPanel>
+      <Border Background="#EDF1E9" CornerRadius="8" Padding="5" Margin="0,0,12,8"><StackPanel Orientation="Horizontal"><Button Content="↶ Left" Tag="-1" Click="RotateClicked" Margin="0,0,4,0" ToolTip="Rotate left 90°"/><Button Content="Right ↷" Tag="1" Click="RotateClicked" Margin="0,0,4,0" ToolTip="Rotate right 90°; click twice quickly for 180°"/><Button Content="180°" Tag="2" Click="RotateClicked" Margin="0"/></StackPanel></Border>
+      <Button Content="Remove photo" Click="RemoveClicked" VerticalAlignment="Center"/><Button x:Name="FindEdgesButton" Content="Find edges again" Click="RedetectClicked" VerticalAlignment="Center"/>
+     </WrapPanel><WrapPanel><Button x:Name="ConfirmButton" Content="Confirm batch" Click="ApproveClicked" Background="#254F3D" Foreground="White"/><Button x:Name="DiscardButton" Content="Discard scan" Click="DiscardClicked"/><Button x:Name="SaveCopyButton" Content="Save as copy…" Click="SaveCopyClicked" Visibility="Collapsed"/></WrapPanel><TextBlock x:Name="EditorHint" Text="Drag crop corners. F2 renames. Ctrl+Z undoes. Photos save only when confirmed." FontSize="11" Foreground="#64736B"/></StackPanel>
+     <StackPanel Grid.Row="3" x:Name="CompletedTools" Visibility="Collapsed" Margin="0,12,0,0">
+      <WrapPanel><Button x:Name="ResumeButton" Content="Resume editing" Click="ResumeClicked" Background="#254F3D" Foreground="White"/><Button x:Name="ReleaseOriginalButton" Content="Remove local originals…" Click="ReleaseOriginalClicked"/></WrapPanel>
+     </StackPanel>
+    </Grid></Border>
+    <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="10"><ListBox x:Name="PhotoPicker" SelectionChanged="PhotoChanged" MouseDoubleClick="ThumbnailDoubleClicked" ContextMenuOpening="PhotoMenuOpening" BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"><ListBox.ContextMenu><ContextMenu/></ListBox.ContextMenu><ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><EventSetter Event="PreviewMouseRightButtonDown" Handler="PhotoRightClicked"/></Style></ListBox.ItemContainerStyle><ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel><ListBox.ItemTemplate><DataTemplate><StackPanel Width="150" Margin="4"><Image Source="{Binding Thumbnail}" Height="80" Stretch="Uniform"/><TextBlock Text="{Binding Label}" FontSize="11" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,5,0,0"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox></Border>
+   </Grid>
+  </Grid>
+  <Grid Grid.Row="2" Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions><TextBlock x:Name="StatusText" Text="Ready. Open an album to begin." FontSize="12" Foreground="#526B5B"/><ProgressBar x:Name="BusyProgress" Grid.Column="1" Height="5" IsIndeterminate="True" Visibility="Collapsed"/></Grid>
+ </Grid>
+ <DockPanel x:Name="MaximizedEdges" Margin="16" Visibility="Collapsed">
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+   <Button DockPanel.Dock="Right" Content="Back to review (Esc)" Click="RestoreEdgesClicked" Margin="12,0,0,0"/>
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button Content="−" Tag="Out" Click="EdgeZoomClicked" AutomationProperties.Name="Zoom out" ToolTip="Zoom out"/>
+    <Button Content="+" Tag="In" Click="EdgeZoomClicked" AutomationProperties.Name="Zoom in" ToolTip="Zoom in"/>
+    <Button Content="Fit" Tag="Fit" Click="EdgeZoomClicked" ToolTip="Fit the whole scan"/>
+   </StackPanel>
+   <StackPanel>
+    <TextBlock Text="Edge editor" FontSize="20" FontWeight="SemiBold"/>
+    <TextBlock Text="Drag corners to adjust. Hold Space and left-drag to pan. Ctrl+Z to undo." Style="{StaticResource Caption}"/>
+   </StackPanel>
+  </DockPanel>
+  <ScrollViewer x:Name="MaximizedEdgeHost" CanContentScroll="False" HorizontalScrollBarVisibility="Visible"
+                VerticalScrollBarVisibility="Visible" ScrollChanged="EdgeViewportChanged" PreviewMouseWheel="EdgeMouseWheel"
+                PreviewMouseLeftButtonDown="EdgeMouseDown" PreviewMouseMove="EdgeMouseMove" PreviewMouseLeftButtonUp="EdgeMouseUp"
+                LostMouseCapture="EdgeLostMouseCapture" QueryCursor="EdgeQueryCursor"/>
+ </DockPanel>
+ </Grid>
+</Window>
